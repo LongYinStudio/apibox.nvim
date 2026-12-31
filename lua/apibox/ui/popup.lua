@@ -50,7 +50,7 @@ function M.select(title, items, on_choice)
     zindex = 60,
     title = " " .. title .. " ",
     title_pos = "center",
-    footer = " <CR>/数字确认  q/<Esc>取消 ",
+    footer = " <CR>/1-9 Confirm  q/<Esc> Cancel ",
     footer_pos = "center",
   })
   vim.wo[win].cursorline = true
@@ -113,7 +113,7 @@ function M.input(title, default_val, on_submit)
     zindex = 60,
     title = " " .. title .. " ",
     title_pos = "left",
-    footer = " <CR>确认  <Esc>取消 ",
+    footer = " <CR> Confirm  <Esc> Cancel ",
     footer_pos = "right",
   })
   vim.wo[win].winhighlight = "FloatBorder:ApiBoxBorderActive,FloatTitle:ApiBoxTitleActive,Normal:Normal"
@@ -175,7 +175,7 @@ function M.multiline_input(title, initial_text, filetype, on_submit)
     zindex = 60,
     title = " " .. title .. " ",
     title_pos = "left",
-    footer = " <C-s>保存/确认  q/<Esc>(Normal)取消 ",
+    footer = " <C-s> Save  q/<Esc>(Normal) Cancel ",
     footer_pos = "center",
   })
   vim.wo[win].number = true
@@ -235,7 +235,7 @@ function M.info(title, lines)
     zindex = 60,
     title = " " .. title .. " ",
     title_pos = "center",
-    footer = " q / <Esc> 关闭 ",
+    footer = " q / <Esc> Close ",
     footer_pos = "center",
   })
   vim.wo[win].cursorline = false

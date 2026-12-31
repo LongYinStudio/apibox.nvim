@@ -33,22 +33,22 @@ local function update_chrome()
   if mode == "collections" then
     title = {
       { " [1] ", "ApiBoxTitleActive" },
-      { " 集合 ", "ApiBoxTabActive" },
-      { " 历史 ", "ApiBoxTabInactive" },
+      { " Collections ", "ApiBoxTabActive" },
+      { " History ", "ApiBoxTabInactive" },
       { " ", "Normal" },
     }
     layout.set_pane_chrome("sidebar", title, {
-      { " a新建 f组 r名 d删 i导 yCurl ", "ApiBoxFooter" },
+      { " a:New f:Dir r:Ren d:Del i:Imp y:cURL ", "ApiBoxFooter" },
     })
   else
     title = {
       { " [1] ", "ApiBoxTitleActive" },
-      { " 集合 ", "ApiBoxTabInactive" },
-      { " 历史 ", "ApiBoxTabActive" },
+      { " Collections ", "ApiBoxTabInactive" },
+      { " History ", "ApiBoxTabActive" },
       { " ", "Normal" },
     }
     layout.set_pane_chrome("sidebar", title, {
-      { " <CR>加载 s存集合 X清空 ", "ApiBoxFooter" },
+      { " <CR>:Load s:Save X:Clear ", "ApiBoxFooter" },
     })
   end
 end
@@ -113,14 +113,14 @@ function M.render()
     end
 
     if #lines == 0 then
-      lines = { " (空集合，按 a 新建请求或 i 导入)" }
+      lines = { " (Empty - press 'a' to add or 'i' to import)" }
       table.insert(hl_ops, { lnum = 0, s = 0, e = #lines[1], hl = "ApiBoxMuted" })
     end
   else
     -- History view
     local history = state.data.history or {}
     if #history == 0 then
-      lines = { " (暂无历史记录，按 <C-s> 发送请求)" }
+      lines = { " (No history yet - press <C-s> to send)" }
       table.insert(hl_ops, { lnum = 0, s = 0, e = #lines[1], hl = "ApiBoxMuted" })
     else
       for idx, entry in ipairs(history) do
@@ -170,11 +170,11 @@ function M.open_import_menu()
   local item = current_item()
   local target_folder_id = item and item.folder and item.folder.id or state.data.active_folder_id
 
-  popup.select("导入请求 / 集合", {
-    { label = "从剪贴板导入 cURL 命令", value = "curl_clip" },
-    { label = "手动粘贴 cURL 命令导入", value = "curl_paste" },
-    { label = "导入 .http 文件为新集合", value = "http_import" },
-    { label = "直接挂载 .http 文件（修改后写回原文件）", value = "http_mount" },
+  popup.select("Import Request / Collection", {
+    { label = "Import cURL from clipboard", value = "curl_clip" },
+    { label = "Paste cURL command", value = "curl_paste" },
+    { label = "Import .http file as collection", value = "http_import" },
+    { label = "Mount .http file (sync edits back to file)", value = "http_mount" },
   }, function(choice)
     if choice == "curl_clip" then
       local clip = vim.fn.getreg("+")
@@ -183,23 +183,23 @@ function M.open_import_menu()
       end
       local parsed, err = curl_codec.parse(clip or "")
       if not parsed then
-        vim.notify("ApiBox: 剪贴板 cURL 解析失败: " .. tostring(err), vim.log.levels.WARN)
+        vim.notify("ApiBox: failed to parse clipboard cURL: " .. tostring(err), vim.log.levels.WARN)
         return
       end
       state.add_request(target_folder_id, storage.new_request(parsed))
-      vim.notify("ApiBox: 已从剪贴板导入 cURL 请求: " .. parsed.name, vim.log.levels.INFO)
+      vim.notify("ApiBox: imported cURL from clipboard: " .. parsed.name, vim.log.levels.INFO)
     elseif choice == "curl_paste" then
-      popup.multiline_input("粘贴 cURL 命令", "", "sh", function(text)
+      popup.multiline_input("Paste cURL Command", "", "sh", function(text)
         local parsed, err = curl_codec.parse(text)
         if not parsed then
-          vim.notify("ApiBox: cURL 解析失败: " .. tostring(err), vim.log.levels.WARN)
+          vim.notify("ApiBox: failed to parse cURL: " .. tostring(err), vim.log.levels.WARN)
           return
         end
         state.add_request(target_folder_id, storage.new_request(parsed))
-        vim.notify("ApiBox: 已导入 cURL 请求: " .. parsed.name, vim.log.levels.INFO)
+        vim.notify("ApiBox: imported cURL request: " .. parsed.name, vim.log.levels.INFO)
       end)
     elseif choice == "http_import" then
-      popup.input("输入 .http 文件路径", vim.fn.getcwd() .. "/", function(path)
+      popup.input("Path to .http file", vim.fn.getcwd() .. "/", function(path)
         if path == "" then
           return
         end
@@ -215,10 +215,10 @@ function M.open_import_menu()
         if folder.requests[1] then
           state.select_request(folder.id, folder.requests[1].id)
         end
-        vim.notify("ApiBox: 已导入 .http 集合 (" .. #folder.requests .. " 个请求)", vim.log.levels.INFO)
+        vim.notify("ApiBox: imported .http collection (" .. #folder.requests .. " requests)", vim.log.levels.INFO)
       end)
     elseif choice == "http_mount" then
-      popup.input("挂载 .http 文件路径", vim.fn.getcwd() .. "/", function(path)
+      popup.input("Mount .http file path", vim.fn.getcwd() .. "/", function(path)
         if path == "" then
           return
         end
@@ -226,7 +226,7 @@ function M.open_import_menu()
         if not ok then
           vim.notify("ApiBox: " .. tostring(err), vim.log.levels.ERROR)
         else
-          vim.notify("ApiBox: 已挂载 .http 文件，保存时将同步写回", vim.log.levels.INFO)
+          vim.notify("ApiBox: mounted .http file (edits will write back)", vim.log.levels.INFO)
         end
       end)
     end
@@ -302,7 +302,7 @@ function M.attach(buf)
   vim.keymap.set("n", "a", function()
     local item = current_item()
     local folder_id = item and item.folder and item.folder.id or state.data.active_folder_id
-    popup.input("新建请求名称", "New Request", function(name)
+    popup.input("New Request Name", "New Request", function(name)
       if name == "" then
         return
       end
@@ -314,7 +314,7 @@ function M.attach(buf)
 
   -- New folder
   vim.keymap.set("n", "f", function()
-    popup.input("新建分组名称", "New Folder", function(name)
+    popup.input("New Folder Name", "New Folder", function(name)
       if name == "" then
         return
       end
@@ -329,7 +329,7 @@ function M.attach(buf)
       return
     end
     local current_name = item.type == "folder" and item.folder.name or item.req.name
-    popup.input("重命名", current_name or "", function(new_name)
+    popup.input("Rename", current_name or "", function(new_name)
       if new_name == "" then
         return
       end
@@ -362,10 +362,11 @@ function M.attach(buf)
     if not item or item.type == "history" then
       return
     end
-    local label = item.type == "folder" and ("分组「" .. item.folder.name .. "」") or ("请求「" .. item.req.name .. "」")
-    popup.select("确认删除 " .. label .. " ?", {
-      { label = "取消", value = false },
-      { label = "确认删除", value = true },
+    local label = item.type == "folder" and ('folder "' .. item.folder.name .. '"')
+      or ('request "' .. item.req.name .. '"')
+    popup.select("Delete " .. label .. "?", {
+      { label = "Cancel", value = false },
+      { label = "Delete", value = true },
     }, function(confirmed)
       if not confirmed then
         return
@@ -406,7 +407,7 @@ function M.attach(buf)
     local cmd = curl_codec.encode(req, state.get_effective_vars())
     vim.fn.setreg("+", cmd)
     vim.fn.setreg('"', cmd)
-    vim.notify("ApiBox: 已复制 cURL 命令到剪贴板", vim.log.levels.INFO)
+    vim.notify("ApiBox: copied cURL command to clipboard", vim.log.levels.INFO)
   end, opts)
 
   -- Export folder as .http
@@ -417,19 +418,19 @@ function M.attach(buf)
       return
     end
     local default_path = vim.fn.getcwd() .. "/" .. (folder.name:gsub("[^%w_%-]", "_")) .. ".http"
-    popup.input("导出 .http 文件路径", default_path, function(path)
+    popup.input("Export .http file path", default_path, function(path)
       if path == "" then
         return
       end
       local content = http_file_codec.encode(folder.requests or {}, folder.file_vars)
       local f, err = io.open(path, "wb")
       if not f then
-        vim.notify("ApiBox: 导出失败: " .. tostring(err), vim.log.levels.ERROR)
+        vim.notify("ApiBox: export failed: " .. tostring(err), vim.log.levels.ERROR)
         return
       end
       f:write(content)
       f:close()
-      vim.notify("ApiBox: 已导出到 " .. path, vim.log.levels.INFO)
+      vim.notify("ApiBox: exported to " .. path, vim.log.levels.INFO)
     end)
   end, opts)
 
@@ -441,13 +442,13 @@ function M.attach(buf)
     end
     local hreq = vim.deepcopy(item.entry.request or {})
     hreq.id = storage.gen_id("req")
-    popup.input("保存历史请求为", hreq.name or "Saved Request", function(name)
+    popup.input("Save history request as", hreq.name or "Saved Request", function(name)
       if name == "" then
         return
       end
       hreq.name = name
       state.add_request(nil, storage.new_request(hreq))
-      vim.notify("ApiBox: 已保存到集合", vim.log.levels.INFO)
+      vim.notify("ApiBox: saved to collection", vim.log.levels.INFO)
     end)
   end, opts)
 
@@ -456,9 +457,9 @@ function M.attach(buf)
     if state.data.sidebar_mode ~= "history" then
       return
     end
-    popup.select("确认清空所有历史记录?", {
-      { label = "取消", value = false },
-      { label = "确认清空", value = true },
+    popup.select("Clear all history entries?", {
+      { label = "Cancel", value = false },
+      { label = "Clear all", value = true },
     }, function(confirmed)
       if confirmed then
         storage.history.clear()

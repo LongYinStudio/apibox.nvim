@@ -9,16 +9,16 @@ local M = {}
 
 local TABS = { "params", "headers", "auth", "body" }
 local BODY_TYPES = {
-  { label = "none (无请求体)", value = "none" },
+  { label = "none (no body)", value = "none" },
   { label = "json (application/json)", value = "json" },
-  { label = "raw (纯文本)", value = "raw" },
+  { label = "raw (plain text)", value = "raw" },
   { label = "form (x-www-form-urlencoded)", value = "form" },
   { label = "xml (application/xml)", value = "xml" },
 }
 local AUTH_TYPES = {
-  { label = "none (无鉴权)", value = "none" },
+  { label = "none (no auth)", value = "none" },
   { label = "bearer (Bearer Token)", value = "bearer" },
-  { label = "basic (Basic Auth 用户名/密码)", value = "basic" },
+  { label = "basic (Basic Auth username/password)", value = "basic" },
   { label = "apikey (API Key Header/Query)", value = "apikey" },
 }
 local COMMON_HEADERS = {
@@ -68,15 +68,15 @@ function M.update_chrome()
     table.insert(title, { " ", "Normal" })
   end
 
-  local footer_text = " [/]切Tab "
+  local footer_text = " [/] Tabs "
   if tab == "params" then
-    footer_text = " [/]切Tab  <Space>启停  格式: [x] key = val "
+    footer_text = " [/] Tabs  <Space> Toggle  Format: [x] key = val "
   elseif tab == "headers" then
-    footer_text = " [/]切Tab  <Space>启停  H加常用头  格式: [x] Key: Val "
+    footer_text = " [/] Tabs  <Space> Toggle  H:Preset  Format: [x] Key: Val "
   elseif tab == "auth" then
-    footer_text = " [/]切Tab  M切鉴权类型 "
+    footer_text = " [/] Tabs  M:Auth Type "
   elseif tab == "body" then
-    footer_text = " [/]切Tab  M切Body类型  F格式化JSON "
+    footer_text = " [/] Tabs  M:Body Type  F:Format JSON "
   end
 
   layout.set_pane_chrome("request", title, { { footer_text, "ApiBoxFooter" } })
@@ -272,11 +272,11 @@ function M.render()
   local ft = ""
 
   if not req then
-    lines = { "# 请先在左侧选择或新建一个请求" }
+    lines = { "# Select or create a request in the sidebar first" }
     vim.bo[buf].modifiable = false
   elseif tab == "params" then
     if #(req.params or {}) == 0 then
-      lines = { "# Query 参数，格式: [x] key = value （按 <Space> 切换启停）", "" }
+      lines = { "# Query params - format: [x] key = value (<Space> to toggle)", "" }
     else
       for _, p in ipairs(req.params) do
         local box = (p.enabled ~= false) and "[x]" or "[ ]"
@@ -285,7 +285,7 @@ function M.render()
     end
   elseif tab == "headers" then
     if #(req.headers or {}) == 0 then
-      lines = { "# 请求头，格式: [x] Header-Name: value （按 <Space> 启停，H 添加常用头）", "" }
+      lines = { "# Headers - format: [x] Header-Name: value (<Space> toggle, H presets)", "" }
     else
       for _, h in ipairs(req.headers) do
         local box = (h.enabled ~= false) and "[x]" or "[ ]"
@@ -297,24 +297,24 @@ function M.render()
     local t = auth.type or "none"
     if t == "none" then
       lines = {
-        "# 当前鉴权方式: none",
-        "# 按 M 切换鉴权方式 (bearer / basic / apikey)",
+        "# Auth type: none",
+        "# Press M to switch auth type (bearer / basic / apikey)",
       }
       vim.bo[buf].modifiable = false
     elseif t == "bearer" then
       lines = {
-        "# 鉴权方式: Bearer Token（按 M 切换类型）",
+        "# Auth type: Bearer Token (press M to change)",
         "token: " .. (auth.token or ""),
       }
     elseif t == "basic" then
       lines = {
-        "# 鉴权方式: Basic Auth（按 M 切换类型）",
+        "# Auth type: Basic Auth (press M to change)",
         "username: " .. (auth.username or ""),
         "password: " .. (auth.password or ""),
       }
     elseif t == "apikey" then
       lines = {
-        "# 鉴权方式: API Key（按 M 切换类型，in 可填 header 或 query）",
+        "# Auth type: API Key (press M to change; 'in' can be header or query)",
         "key: " .. (auth.key or "X-API-Key"),
         "value: " .. (auth.value or ""),
         "in: " .. (auth.in_loc or "header"),
@@ -325,8 +325,8 @@ function M.render()
     local bt = body.type or "none"
     if bt == "none" then
       lines = {
-        "# 当前请求体类型: none",
-        "# 按 M 切换为 json / raw / form / xml",
+        "# Body type: none",
+        "# Press M to switch to json / raw / form / xml",
       }
       vim.bo[buf].modifiable = false
     else
@@ -407,7 +407,7 @@ function M.pick_mode()
   end
   local tab = state.data.request_tab
   if tab == "body" then
-    popup.select("选择 Body 类型", BODY_TYPES, function(bt)
+    popup.select("Select Body Type", BODY_TYPES, function(bt)
       M.sync_to_state()
       req.body = req.body or { type = "none", content = "" }
       req.body.type = bt
@@ -415,7 +415,7 @@ function M.pick_mode()
       M.render()
     end)
   elseif tab == "auth" then
-    popup.select("选择 Auth 类型", AUTH_TYPES, function(at)
+    popup.select("Select Auth Type", AUTH_TYPES, function(at)
       M.sync_to_state()
       req.auth = req.auth or {}
       req.auth.type = at
@@ -434,7 +434,7 @@ function M.add_common_header()
     return
   end
   M.sync_to_state()
-  popup.select("添加常用 Header", COMMON_HEADERS, function(h)
+  popup.select("Insert Common Header", COMMON_HEADERS, function(h)
     req.headers = req.headers or {}
     table.insert(req.headers, { key = h.key, value = h.value, enabled = true })
     state.save_collections()
@@ -455,9 +455,9 @@ function M.format_json_body()
   if ok then
     req.body.content = formatted
     M.render()
-    vim.notify("ApiBox: JSON 已格式化", vim.log.levels.INFO)
+    vim.notify("ApiBox: JSON formatted", vim.log.levels.INFO)
   else
-    vim.notify("ApiBox: JSON 格式有误，无法格式化（注意 {{var}} 若不在引号内需合法 JSON）", vim.log.levels.WARN)
+    vim.notify("ApiBox: invalid JSON, cannot format (wrap {{var}} in quotes if needed)", vim.log.levels.WARN)
   end
 end
 

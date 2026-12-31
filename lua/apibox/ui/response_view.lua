@@ -66,8 +66,8 @@ local function update_chrome()
   end
 
   local footer = state.data.loading
-      and { { " <C-c>取消请求 ", "ApiBoxMethodDELETE" } }
-    or { { " [/]切Tab  y复制  w保存  J(jq过滤)  z放大 ", "ApiBoxFooter" } }
+      and { { " <C-c> Cancel Request ", "ApiBoxMethodDELETE" } }
+    or { { " [/] Tabs  y:Copy  w:Save  J:jq  z:Zoom ", "ApiBoxFooter" } }
 
   layout.set_pane_chrome("response", title, footer)
 end
@@ -80,13 +80,13 @@ local function build_content(res)
   if not res then
     return {
       "",
-      "  按 <C-s> 发送当前请求",
+      "  Press <C-s> to send the active request",
       "",
-      "  快捷提示:",
-      "    [1] 左侧集合树: a 新建请求 / f 新建分组 / i 导入 cURL 或 .http",
-      "    [2] 顶部 URL 栏: m 切换 Method / K 预览模板变量 / <CR> 直接发送",
-      "    [3] 中部编辑区:  [/] 切换 Params·Headers·Auth·Body / M 切类型",
-      "    [4] 响应预览区:  z 一键全屏放大 / y 复制响应 / J 使用 jq 过滤",
+      "  Quick tips:",
+      "    [1] Sidebar:   a New request / f New folder / i Import cURL or .http",
+      "    [2] URL Bar:   m Change method / K Preview template vars / <CR> Send",
+      "    [3] Request:   [/] Switch Params·Headers·Auth·Body / M Switch type",
+      "    [4] Response:  z Zoom fullscreen / y Copy body / J Filter with jq",
     }, ""
   end
 
@@ -96,16 +96,16 @@ local function build_content(res)
     end
     if not res.ok and (res.raw_body or "") == "" then
       local err_lines = {
-        "请求失败: " .. tostring(res.error or "未知错误"),
+        "Request failed: " .. tostring(res.error or "Unknown error"),
         "",
-        "目标 URL: " .. tostring(res.sent and res.sent.url or ""),
+        "Target URL: " .. tostring(res.sent and res.sent.url or ""),
       }
       return err_lines, ""
     end
 
     local body_str = res.body or ""
     if body_str == "" then
-      return { "(空响应体)" }, ""
+      return { "(Empty response body)" }, ""
     end
 
     local ft = ""
@@ -209,7 +209,7 @@ function M.copy_body()
   local text = jq_filter_result or res.body or res.raw_body or ""
   vim.fn.setreg("+", text)
   vim.fn.setreg('"', text)
-  vim.notify("ApiBox: 已复制响应内容到剪贴板", vim.log.levels.INFO)
+  vim.notify("ApiBox: copied response body to clipboard", vim.log.levels.INFO)
 end
 
 function M.save_body()
@@ -218,18 +218,18 @@ function M.save_body()
     return
   end
   local ext = res.is_json and ".json" or ".txt"
-  popup.input("保存响应到文件", vim.fn.getcwd() .. "/response" .. ext, function(path)
+  popup.input("Save response to file", vim.fn.getcwd() .. "/response" .. ext, function(path)
     if path == "" then
       return
     end
     local f, err = io.open(path, "wb")
     if not f then
-      vim.notify("ApiBox: 保存失败: " .. tostring(err), vim.log.levels.ERROR)
+      vim.notify("ApiBox: failed to save: " .. tostring(err), vim.log.levels.ERROR)
       return
     end
     f:write(jq_filter_result or res.body or res.raw_body or "")
     f:close()
-    vim.notify("ApiBox: 响应已保存到 " .. path, vim.log.levels.INFO)
+    vim.notify("ApiBox: response saved to " .. path, vim.log.levels.INFO)
   end)
 end
 
@@ -239,10 +239,10 @@ function M.jq_filter()
     return
   end
   if vim.fn.executable("jq") ~= 1 then
-    vim.notify("ApiBox: 未检测到 jq 命令，请先安装 jq", vim.log.levels.WARN)
+    vim.notify("ApiBox: 'jq' not found in PATH", vim.log.levels.WARN)
     return
   end
-  popup.input("输入 jq 过滤表达式（留空清除过滤）", ".", function(expr)
+  popup.input("jq filter expression (empty to clear)", ".", function(expr)
     if expr == "" then
       jq_filter_result = nil
       M.render()
@@ -251,7 +251,7 @@ function M.jq_filter()
     vim.system({ "jq", expr }, { stdin = res.raw_body, text = true }, function(obj)
       vim.schedule(function()
         if obj.code ~= 0 then
-          vim.notify("ApiBox jq 错误: " .. vim.trim(obj.stderr or ""), vim.log.levels.ERROR)
+          vim.notify("ApiBox jq error: " .. vim.trim(obj.stderr or ""), vim.log.levels.ERROR)
           return
         end
         jq_filter_result = vim.trim(obj.stdout or "")

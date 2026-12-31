@@ -143,10 +143,10 @@ end
 
 ---@return table frame_footer
 local function build_frame_footer()
-  local zoom_hint = state.data.zoomed_pane and " [z:还原] " or " [z:放大] "
+  local zoom_hint = state.data.zoomed_pane and " [z:Restore] " or " [z:Zoom] "
   return {
-    { " <C-s>发送 ", "ApiBoxTitleActive" },
-    { "<C-e>环境  <Tab>/<C-hjkl>切窗  1-4直达  [/]切Tab" .. zoom_hint .. "?帮助  q关闭 ", "ApiBoxFooter" },
+    { " <C-s> Send ", "ApiBoxTitleActive" },
+    { "<C-e> Env  <Tab>/<C-hjkl> Focus  1-4 Jump  [/] Tabs" .. zoom_hint .. "? Help  q Close ", "ApiBoxFooter" },
   }
 end
 

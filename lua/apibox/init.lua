@@ -13,52 +13,52 @@ local M = {}
 
 local function open_help()
   local lines = {
-    "=== 全局快捷键 ===",
-    "  <C-s>              异步发送当前请求（任意面板/编辑态均可用）",
-    "  <C-c>              取消正在发送的请求",
-    "  <C-e>              切换 / 编辑环境变量（含本地私密覆盖变量）",
-    "  <Tab> / <S-Tab>    顺/逆时针切换面板",
-    "  <C-h/j/k/l>        按方向在四个面板间跳转",
-    "  1 / 2 / 3 / 4      快速直达面板（Sidebar / Response 内，或 <M-1..4> 全局）",
-    "  z                  最大化 / 还原当前聚焦面板（在只读面板或 <C-z>）",
-    "  ?                  显示本帮助面板",
-    "  q / <C-q>          关闭 ApiBox 并自动保存集合",
+    "=== Global Keymaps ===",
+    "  <C-s>              Send active request asynchronously (Normal & Insert)",
+    "  <C-c>              Cancel in-flight request",
+    "  <C-e>              Switch / edit environments & local secret overrides",
+    "  <Tab> / <S-Tab>    Cycle focus across panes",
+    "  <C-h/j/k/l>        Move focus directionally between panes",
+    "  1 / 2 / 3 / 4      Jump to pane (Sidebar / Response, or <M-1..4> anywhere)",
+    "  z / <C-z>          Toggle fullscreen zoom on focused pane",
+    "  ?                  Show this help popup",
+    "  q / <C-q>          Close ApiBox and persist collections",
     "",
-    "=== [1] 左侧 Sidebar（集合 / 历史）===",
-    "  C / H / t          切换 集合 / 历史 视图",
-    "  <CR> / l / <Space> 展开折叠分组，或载入请求到编辑器",
-    "  a / f              新建请求 / 新建分组",
-    "  r / c / d          重命名 / 复制请求 / 删除",
-    "  i                  导入（剪贴板 cURL / 粘贴 cURL / .http 导入或挂载）",
-    "  y / E              复制为 cURL / 导出当前分组为 .http 文件",
-    "  s / X              （历史视图）保存为集合请求 / 清空历史",
+    "=== [1] Sidebar (Collections / History) ===",
+    "  C / H / t          Switch between Collections and History",
+    "  <CR> / l / <Space> Toggle folder or load request into editor",
+    "  a / f              New request / New folder",
+    "  r / c / d          Rename / Duplicate request / Delete",
+    "  i                  Import (clipboard cURL / paste cURL / import or mount .http)",
+    "  y / E              Copy request as cURL / Export folder as .http",
+    "  s / X              (History) Save to collection / Clear history",
     "",
-    "=== [2] 顶部 URL 栏 ===",
-    "  m / M              选择 / 循环切换 HTTP Method",
-    "  K                  悬停预览 URL 中 {{var}} 的实际解析值",
-    "  <CR>               立即发送请求",
+    "=== [2] URL Bar ===",
+    "  m / M              Pick / Cycle HTTP method",
+    "  K                  Preview resolved {{var}} values in URL",
+    "  <CR>               Send request immediately",
     "",
-    "=== [3] 中部 Request Editor ===",
-    "  [ / ] 或 gT / gt   切换 Params / Headers / Auth / Body",
-    "  <Space>            开关 Params / Headers 当前行的 [x] / [ ]",
-    "  M                  切换 Auth 类型 或 Body 类型 (json/raw/form/xml/none)",
-    "  H                  （Headers Tab）快速插入常用请求头",
-    "  F                  （Body Tab）一键格式化 JSON",
+    "=== [3] Request Editor ===",
+    "  [ / ] or gT / gt   Switch Params / Headers / Auth / Body",
+    "  <Space>            Toggle [x] / [ ] on current Param or Header line",
+    "  M                  Switch Auth type or Body type (json/raw/form/xml/none)",
+    "  H                  (Headers tab) Insert common header preset",
+    "  F                  (Body tab) Format JSON body",
     "",
-    "=== [4] 底部 Response Viewer ===",
-    "  [ / ] 或 gT / gt   切换 Body / Headers / Raw / Sent",
-    "  y / w              复制响应内容 / 保存响应到文件",
-    "  J                  使用 jq 表达式过滤 JSON 响应",
-    "  zc / zo            折叠 / 展开 JSON 节点",
+    "=== [4] Response Viewer ===",
+    "  [ / ] or gT / gt   Switch Body / Headers / Raw / Sent",
+    "  y / w              Copy response body / Save response to file",
+    "  J                  Filter JSON response with jq expression",
+    "  zc / zo            Fold / Unfold JSON nodes",
     "",
-    "=== 内置动态模板变量 ===",
-    "  {{var}}            当前环境（及 environments.local.json / .http @var）变量",
-    "  {{$uuid}}          随机 UUID v4",
-    "  {{$timestamp}}     当前 Unix 秒级时间戳",
-    "  {{$isoTimestamp}}  当前 UTC ISO-8601 时间",
-    "  {{$randomInt}}     0-10000 随机整数",
+    "=== Template & Dynamic Variables ===",
+    "  {{var}}            Active env (merged with environments.local.json & .http @var)",
+    "  {{$uuid}}          Random UUID v4",
+    "  {{$timestamp}}     Current Unix timestamp (seconds)",
+    "  {{$isoTimestamp}}  Current UTC ISO-8601 timestamp",
+    "  {{$randomInt}}     Random integer (0-10000)",
   }
-  popup.info("ApiBox 快捷键速查", lines)
+  popup.info("ApiBox Keymaps", lines)
 end
 
 local function bind_global_keymaps(buf, pane_name)
@@ -286,7 +286,7 @@ end
 ---@param path string
 function M.from_http(path)
   if not path or vim.trim(path) == "" then
-    vim.notify("ApiBox: 请指定一个 .http 文件路径", vim.log.levels.WARN)
+    vim.notify("ApiBox: please specify a .http file path", vim.log.levels.WARN)
     return
   end
   highlights.setup()
@@ -301,9 +301,9 @@ function M.from_http(path)
 
   local ok, err = state.mount_http_file(path)
   if not ok then
-    vim.notify("ApiBox: 加载 .http 文件失败: " .. tostring(err), vim.log.levels.ERROR)
+    vim.notify("ApiBox: failed to load .http file: " .. tostring(err), vim.log.levels.ERROR)
   else
-    vim.notify("ApiBox: 已挂载 " .. vim.fn.fnamemodify(path, ":t"), vim.log.levels.INFO)
+    vim.notify("ApiBox: mounted " .. vim.fn.fnamemodify(path, ":t"), vim.log.levels.INFO)
   end
 end
 

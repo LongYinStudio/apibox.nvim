@@ -143,7 +143,7 @@ function M.load_collections(storage_dir)
     return data.folders
   end
   if err and err ~= "not_found" and err ~= "empty" then
-    vim.notify("ApiBox: 读取 collections.json 失败 (" .. err .. ")，使用默认集合", vim.log.levels.WARN)
+    vim.notify("ApiBox: failed to read collections.json (" .. err .. "), using defaults", vim.log.levels.WARN)
   end
   return M.default_collections()
 end
@@ -233,7 +233,7 @@ function M.load_http_file(path)
   local abs = vim.fn.fnamemodify(path, ":p")
   local f, err = io.open(abs, "rb")
   if not f then
-    return nil, "无法读取文件: " .. tostring(err)
+    return nil, "Failed to read file: " .. tostring(err)
   end
   local content = f:read("*a") or ""
   f:close()
@@ -255,7 +255,7 @@ end
 ---@return boolean ok, string|nil err
 function M.save_http_file(folder)
   if not folder or not folder.http_file then
-    return false, "非 .http 挂载集合"
+    return false, "Not a mounted .http collection"
   end
   local content = http_file_codec.encode(folder.requests or {}, folder.file_vars)
   local f, err = io.open(folder.http_file, "wb")

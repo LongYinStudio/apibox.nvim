@@ -127,14 +127,14 @@ end
 function M.save_collections()
   local ok, err = storage.save_collections(M.data.storage_dir, M.data.folders)
   if not ok then
-    vim.notify("ApiBox: 保存集合失败: " .. tostring(err), vim.log.levels.ERROR)
+    vim.notify("ApiBox: failed to save collections: " .. tostring(err), vim.log.levels.ERROR)
   end
   -- Also write back active mounted .http folder if modified
   local _, folder = M.get_active_request()
   if folder and folder.http_file then
     local h_ok, h_err = storage.save_http_file(folder)
     if not h_ok then
-      vim.notify("ApiBox: 写回 .http 文件失败: " .. tostring(h_err), vim.log.levels.ERROR)
+      vim.notify("ApiBox: failed to write back .http file: " .. tostring(h_err), vim.log.levels.ERROR)
     end
   end
 end
@@ -142,7 +142,7 @@ end
 function M.save_environments()
   local ok, err = storage.save_environments(M.data.storage_dir, M.data.env)
   if not ok then
-    vim.notify("ApiBox: 保存环境变量失败: " .. tostring(err), vim.log.levels.ERROR)
+    vim.notify("ApiBox: failed to save environments: " .. tostring(err), vim.log.levels.ERROR)
   end
   M.emit("env_changed")
 end
@@ -256,7 +256,7 @@ end
 function M.send_current_request(on_finish)
   local req = M.get_active_request()
   if not req then
-    vim.notify("ApiBox: 当前没有选中的请求", vim.log.levels.WARN)
+    vim.notify("ApiBox: no request selected", vim.log.levels.WARN)
     return
   end
 

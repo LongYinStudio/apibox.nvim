@@ -33,7 +33,7 @@ end
 function M.update_chrome()
   local req, folder = state.get_active_request()
   if not req then
-    layout.set_pane_chrome("url", " [2] (无选中请求) ", " m切方法  K预览变量  <CR>发送 ")
+    layout.set_pane_chrome("url", " [2] (No Request Selected) ", " m:Method  K:Preview Vars  <CR>:Send ")
     return
   end
 
@@ -48,7 +48,7 @@ function M.update_chrome()
   end
 
   layout.set_pane_chrome("url", title, {
-    { " m切方法  K变量预览  <CR>发送 ", "ApiBoxFooter" },
+    { " m:Method  K:Preview Vars  <CR>:Send ", "ApiBoxFooter" },
   })
 end
 
@@ -107,7 +107,7 @@ function M.pick_method()
   if not req then
     return
   end
-  popup.select("选择 HTTP Method", METHODS, function(method)
+  popup.select("Select HTTP Method", METHODS, function(method)
     req.method = method
     M.update_chrome()
     state.save_collections()
@@ -145,30 +145,30 @@ function M.preview_variables()
   local spans = template.find_spans(req.url or "", vars)
 
   local lines = {
-    "当前环境: " .. (state.data.env and state.data.env.active or "default"),
+    "Active Environment: " .. (state.data.env and state.data.env.active or "default"),
     "",
-    "原始 URL:",
+    "Raw URL:",
     "  " .. (req.url or ""),
     "",
-    "解析后 URL:",
+    "Resolved URL:",
     "  " .. resolved_url,
     "",
-    "URL 中的变量:",
+    "Template Variables:",
   }
   if #spans == 0 then
-    table.insert(lines, "  (无模板变量)")
+    table.insert(lines, "  (none)")
   else
     for _, sp in ipairs(spans) do
-      local status = sp.resolved and ("= " .. tostring(sp.value)) or "[未定义]"
+      local status = sp.resolved and ("= " .. tostring(sp.value)) or "[unresolved]"
       table.insert(lines, string.format("  {{%s}} %s", sp.name, status))
     end
   end
   if #unresolved > 0 then
     table.insert(lines, "")
-    table.insert(lines, "提示: 按 <C-e> 打开环境变量管理器定义缺失变量")
+    table.insert(lines, "Tip: Press <C-e> to manage environment variables")
   end
 
-  popup.info("URL 变量预览", lines)
+  popup.info("URL Variable Preview", lines)
 end
 
 ---@param buf integer

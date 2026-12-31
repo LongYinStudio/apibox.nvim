@@ -97,12 +97,12 @@ end
 ---@return table|nil req, string|nil err
 function M.parse(input)
   if type(input) ~= "string" or vim.trim(input) == "" then
-    return nil, "空的 cURL 命令"
+    return nil, "Empty cURL command"
   end
 
   local tokens = shell_tokenize(input)
   if #tokens == 0 then
-    return nil, "无法解析 cURL 命令"
+    return nil, "Unable to parse cURL command"
   end
 
   local idx = 1
@@ -184,7 +184,7 @@ function M.parse(input)
   end
 
   if not url or url == "" then
-    return nil, "未在 cURL 命令中找到 URL"
+    return nil, "No URL found in cURL command"
   end
 
   local raw_body = table.concat(data_parts, "&")

@@ -166,7 +166,7 @@ function M.send(req, env_vars, on_done)
     vim.schedule(function()
       on_done({
         ok = false,
-        error = "URL 不能为空",
+        error = "URL cannot be empty",
         status = 0,
         status_text = "Invalid URL",
         time_ms = 0,
@@ -256,7 +256,7 @@ function M.send(req, env_vars, on_done)
         on_done({
           ok = false,
           cancelled = true,
-          error = "请求已取消",
+          error = "Request cancelled",
           status = 0,
           status_text = "Cancelled",
           time_ms = 0,
