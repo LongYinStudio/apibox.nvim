@@ -2,6 +2,8 @@
 
 A zero-dependency, pure-Lua native Neovim TUI API client inspired by Postman and Apifox — combining structured collections, multi-environment management, and rich response inspection with native Vim editing and Treesitter highlighting.
 
+![ApiBox Demo](assets/demo.gif)
+
 ## Features
 
 - **Native 4-Pane Floating TUI**: Collections/History sidebar, Method & URL bar, tabbed Request editor, and rich Response viewer with responsive resize and fullscreen pane zoom (`z`).
