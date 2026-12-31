@@ -46,7 +46,7 @@ local function count_enabled(list)
   return n
 end
 
-local function update_chrome()
+function M.update_chrome()
   local req = state.get_active_request()
   local tab = state.data.request_tab or "params"
 
@@ -250,7 +250,7 @@ function M.sync_to_state()
     end
   end
 
-  update_chrome()
+  M.update_chrome()
   apply_highlights(pane.buf)
 end
 
@@ -263,7 +263,7 @@ function M.render()
   local req = state.get_active_request()
   local tab = state.data.request_tab or "params"
 
-  update_chrome()
+  M.update_chrome()
 
   suppress_sync = true
   vim.bo[buf].modifiable = true
