@@ -68,15 +68,15 @@ function M.update_chrome()
     table.insert(title, { " ", "Normal" })
   end
 
-  local footer_text = " [/] Tabs "
+  local footer_text = " [ or ] Tabs "
   if tab == "params" then
-    footer_text = " [/] Tabs  <Space> Toggle  Format: [x] key = val "
+    footer_text = " [ or ] Tabs  <Space> Toggle  Format: [x] key = val "
   elseif tab == "headers" then
-    footer_text = " [/] Tabs  <Space> Toggle  H:Preset  Format: [x] Key: Val "
+    footer_text = " [ or ] Tabs  <Space> Toggle  H:Preset  Format: [x] Key: Val "
   elseif tab == "auth" then
-    footer_text = " [/] Tabs  M:Auth Type "
+    footer_text = " [ or ] Tabs  M:Auth Type "
   elseif tab == "body" then
-    footer_text = " [/] Tabs  M:Body Type  F:Format JSON "
+    footer_text = " [ or ] Tabs  M:Body Type  F:Format JSON "
   end
 
   layout.set_pane_chrome("request", title, { { footer_text, "ApiBoxFooter" } })

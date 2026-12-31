@@ -143,10 +143,10 @@ end
 
 ---@return table frame_footer
 local function build_frame_footer()
-  local zoom_hint = state.data.zoomed_pane and " [z:Restore] " or " [z:Zoom] "
+  local zoom_hint = state.data.zoomed_pane and "  z:Restore  " or "  z:Zoom  "
   return {
-    { " <C-s> Send ", "ApiBoxTitleActive" },
-    { "<C-e> Env  <Tab>/<C-hjkl> Focus  1-4 Jump  [/] Tabs" .. zoom_hint .. "? Help  q Close ", "ApiBoxFooter" },
+    { " <C-s> Send  ", "ApiBoxTitleActive" },
+    { "<C-e> Env  <Tab>/<C-hjkl> Focus  1-4 Jump  [ or ] Tabs" .. zoom_hint .. "? Help  q Close ", "ApiBoxFooter" },
   }
 end
 

@@ -67,7 +67,7 @@ local function update_chrome()
 
   local footer = state.data.loading
       and { { " <C-c> Cancel Request ", "ApiBoxMethodDELETE" } }
-    or { { " [/] Tabs  y:Copy  w:Save  J:jq  z:Zoom ", "ApiBoxFooter" } }
+    or { { " [ or ] Tabs  y:Copy  w:Save  J:jq  z:Zoom ", "ApiBoxFooter" } }
 
   layout.set_pane_chrome("response", title, footer)
 end
@@ -85,7 +85,7 @@ local function build_content(res)
       "  Quick tips:",
       "    [1] Sidebar:   a New request / f New folder / i Import cURL or .http",
       "    [2] URL Bar:   m Change method / K Preview template vars / <CR> Send",
-      "    [3] Request:   [/] Switch Params·Headers·Auth·Body / M Switch type",
+      "    [3] Request:   [ or ] Switch Params·Headers·Auth·Body / M Switch type",
       "    [4] Response:  z Zoom fullscreen / y Copy body / J Filter with jq",
     }, ""
   end
