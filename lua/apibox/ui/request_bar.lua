@@ -4,6 +4,7 @@ local layout = require("apibox.ui.layout")
 local popup = require("apibox.ui.popup")
 local template = require("apibox.core.template")
 local url_util = require("apibox.core.url")
+local http_client = require("apibox.core.http_client")
 
 local M = {}
 
@@ -141,7 +142,8 @@ function M.preview_variables()
     return
   end
   local vars = state.get_effective_vars()
-  local resolved_url, unresolved = template.resolve(req.url or "", vars)
+  local _, unresolved = template.resolve(req.url or "", vars)
+  local sent = http_client.prepare_request(req, vars)
   local spans = template.find_spans(req.url or "", vars)
 
   local lines = {
@@ -151,7 +153,7 @@ function M.preview_variables()
     "  " .. (req.url or ""),
     "",
     "Resolved URL:",
-    "  " .. resolved_url,
+    "  " .. (sent.url or ""),
     "",
     "Template Variables:",
   }

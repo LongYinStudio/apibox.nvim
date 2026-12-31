@@ -90,6 +90,39 @@ test("curl_codec: parse DevTools cURL and re-encode", function()
   assert_true(encoded:find("curl -X POST", 1, true) ~= nil, "encoded contains method")
 end)
 
+test("http_client: resolve relative path with Host header (.http style)", function()
+  local http_client = require("apibox.core.http_client")
+  local sent1 = http_client.prepare_request({
+    method = "POST",
+    url = "/endpoint",
+    headers = {
+      { key = "Host", value = "example.com", enabled = true },
+      { key = "Content-Type", value = "application/json", enabled = true },
+    },
+    body = { type = "json", content = '{"key":"value"}' },
+  }, {})
+  assert_eq(sent1.url, "http://example.com/endpoint", "relative path resolved with Host header")
+
+  local sent2 = http_client.prepare_request({
+    method = "GET",
+    url = "/web/solar.html",
+    headers = {
+      { key = "Host", value = "https://longyinstudio.cn", enabled = true },
+    },
+  }, {})
+  assert_eq(sent2.url, "https://longyinstudio.cn/web/solar.html", "Host header with scheme supported")
+  assert_eq(sent2.headers[1].value, "longyinstudio.cn", "scheme stripped from Host header")
+
+  local sent3 = http_client.prepare_request({
+    method = "GET",
+    url = "/secure",
+    headers = {
+      { key = "Host", value = "api.example.com:443", enabled = true },
+    },
+  }, {})
+  assert_eq(sent3.url, "https://api.example.com:443/secure", "port 443 defaults to https")
+end)
+
 test("http_file_codec: parse and roundtrip .http file", function()
   local codec = require("apibox.core.http_file_codec")
   local sample = table.concat({

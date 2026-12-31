@@ -124,6 +124,27 @@ function M.prepare_request(req, env_vars)
 
   local final_url = url_util.build_url(base, resolved_params, fragment)
 
+  -- Support RFC / .http relative request targets (e.g. `POST /endpoint` + `Host: example.com`)
+  if final_url:sub(1, 1) == "/" then
+    local host_val = find_header(resolved_headers, "host")
+    if host_val and vim.trim(host_val) ~= "" then
+      local host = vim.trim(host_val)
+      if host:match("^https?://") then
+        local clean_host = host:gsub("/+$", "")
+        final_url = clean_host .. final_url
+        -- Strip scheme from the Host header so curl receives a valid HTTP Host value
+        for _, h in ipairs(resolved_headers) do
+          if (h.key or ""):lower() == "host" then
+            h.value = clean_host:gsub("^https?://", "")
+          end
+        end
+      else
+        local scheme = host:match(":443$") and "https://" or "http://"
+        final_url = scheme .. host .. final_url
+      end
+    end
+  end
+
   -- Resolve body
   local body = req.body or { type = "none", content = "" }
   local body_type = body.type or "none"

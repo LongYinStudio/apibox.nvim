@@ -244,7 +244,7 @@ function M.load_http_file(path)
     table.insert(reqs, M.new_request(r))
   end
 
-  return M.new_folder(parsed.name .. " (.http)", reqs, {
+  return M.new_folder(parsed.name, reqs, {
     http_file = abs,
     file_vars = parsed.variables or {},
   }), nil

@@ -73,7 +73,7 @@ function M.render()
   if state.data.sidebar_mode == "collections" then
     for f_idx, folder in ipairs(state.data.folders or {}) do
       local arrow = folder.expanded and "▾" or "▸"
-      local badge = folder.http_file and " [.http]" or ""
+      local badge = folder.http_file and " [sync]" or ""
       local count = #(folder.requests or {})
       local line = string.format("%s %s (%d)%s", arrow, folder.name or "Untitled", count, badge)
       local lnum = #lines
