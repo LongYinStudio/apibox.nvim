@@ -328,6 +328,47 @@ test("e2e: mount .http file via ApiBoxFromHttp and write back edits", function()
   pcall(os.remove, tmp_http)
 end)
 
+test("e2e: 1-4 jump and q close work from every pane (1, 2, 3, 4)", function()
+  local apibox = require("apibox")
+  local state = require("apibox.state")
+  local layout = require("apibox.ui.layout")
+
+  local panes = { "sidebar", "url", "request", "response" }
+  apibox.open()
+
+  -- Jump across all 4 panes using 1-4 from every starting pane
+  for _, start_pane in ipairs(panes) do
+    layout.focus(start_pane)
+    for target_idx, target_pane in ipairs(panes) do
+      if target_pane ~= start_pane then
+        vim.api.nvim_feedkeys(tostring(target_idx), "x", false)
+        assert_eq(
+          vim.api.nvim_get_current_win(),
+          layout.panes[target_pane].win,
+          string.format("pressing %d from %s should focus %s", target_idx, start_pane, target_pane)
+        )
+        layout.focus(start_pane)
+      end
+    end
+  end
+  apibox.close()
+
+  -- Press 'q' to close cleanly from every single pane (including after filetype change)
+  for _, pane_name in ipairs(panes) do
+    apibox.open()
+    layout.focus(pane_name)
+    if pane_name == "response" then
+      vim.bo[layout.panes.response.buf].filetype = "json"
+      vim.bo[layout.panes.response.buf].filetype = "http"
+    elseif pane_name == "request" then
+      vim.bo[layout.panes.request.buf].filetype = "json"
+    end
+    vim.api.nvim_feedkeys("q", "x", false)
+    assert_true(not state.data.is_open, "pressing q in " .. pane_name .. " should close ApiBox")
+    assert_true(not layout.frame.win, "frame window cleared after closing from " .. pane_name)
+  end
+end)
+
 io.write(string.format("\nSummary: %d passed, %d failed\n", passed, failed))
 if failed > 0 then
   vim.cmd("cquit 1")

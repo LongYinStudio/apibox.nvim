@@ -317,6 +317,28 @@ function M.open()
       end
     end,
   })
+  vim.api.nvim_create_autocmd("WinClosed", {
+    group = M.augroup,
+    callback = function(ev)
+      if not state.data.is_open then
+        return
+      end
+      local closed_win = tonumber(ev.match)
+      if not closed_win then
+        return
+      end
+      for _, name in ipairs(PANE_ORDER) do
+        if M.panes[name] and M.panes[name].win == closed_win then
+          vim.schedule(function()
+            if state.data.is_open then
+              M.close()
+            end
+          end)
+          return
+        end
+      end
+    end,
+  })
 
   M.focus("sidebar")
 end
@@ -382,8 +404,21 @@ function M.toggle_zoom()
 end
 
 function M.close()
-  if not state.data.is_open then
+  local has_any_win = is_valid_win(M.frame.win)
+  if not has_any_win then
+    for _, name in ipairs(PANE_ORDER) do
+      if M.panes[name] and is_valid_win(M.panes[name].win) then
+        has_any_win = true
+        break
+      end
+    end
+  end
+  if not state.data.is_open and not has_any_win then
     return
+  end
+
+  if vim.fn.mode() == "i" then
+    pcall(vim.cmd, "stopinsert")
   end
   state.emit("before_close")
   state.cancel_request()
@@ -394,6 +429,7 @@ function M.close()
     pcall(vim.api.nvim_del_augroup_by_id, M.augroup)
     M.augroup = nil
   end
+  pcall(vim.api.nvim_del_augroup_by_name, "ApiBoxKeymaps")
 
   for _, name in ipairs(PANE_ORDER) do
     local pane = M.panes[name]

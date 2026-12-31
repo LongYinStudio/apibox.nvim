@@ -56,7 +56,7 @@ Press `?` inside ApiBox at any time to open the full keymap cheatsheet:
 | :--- | :--- |
 | `<C-s>` | Send active request asynchronously (`<C-c>` to cancel) |
 | `<C-e>` | Switch / edit environments & local secret overrides |
-| `<Tab>` / `<C-h/j/k/l>` | Focus next/previous or directional pane (`1-4` in Sidebar/Response) |
+| `<Tab>` / `<C-h/j/k/l>` / `1-4` | Focus next/previous, directional, or jump directly to pane 1–4 |
 | `[` / `]` | Switch tabs in Request or Response pane |
 | `z` / `<C-z>` | Toggle fullscreen zoom on focused pane |
 | `a` / `f` / `r` / `d` | Sidebar: New request / New folder / Rename / Delete |

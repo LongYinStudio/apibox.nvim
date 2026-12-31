@@ -19,10 +19,10 @@ local function open_help()
     "  <C-e>              Switch / edit environments & local secret overrides",
     "  <Tab> / <S-Tab>    Cycle focus across panes",
     "  <C-h/j/k/l>        Move focus directionally between panes",
-    "  1 / 2 / 3 / 4      Jump to pane (Sidebar / Response, or <M-1..4> anywhere)",
+    "  1 / 2 / 3 / 4      Jump directly to pane 1-4 (Normal mode in any pane)",
     "  z / <C-z>          Toggle fullscreen zoom on focused pane",
     "  ?                  Show this help popup",
-    "  q / <C-q>          Close ApiBox and persist collections",
+    "  q / <C-q>          Close ApiBox from any pane and persist collections",
     "",
     "=== [1] Sidebar (Collections / History) ===",
     "  C / H / t          Switch between Collections and History",
@@ -49,7 +49,7 @@ local function open_help()
     "  [ or ] / gT / gt   Switch Body / Headers / Raw / Sent",
     "  y / w              Copy response body / Save response to file",
     "  J                  Filter JSON response with jq expression",
-    "  zc / zo            Fold / Unfold JSON nodes",
+    "  <Space>            Toggle JSON fold at cursor",
     "",
     "=== Template & Dynamic Variables ===",
     "  {{var}}            Active env (merged with environments.local.json & .http @var)",
@@ -61,10 +61,9 @@ local function open_help()
   popup.info("ApiBox Keymaps", lines)
 end
 
-local function bind_global_keymaps(buf, pane_name)
+local function bind_global_keymaps(buf)
   local km = config.get().keymaps
   local opts = { buffer = buf, nowait = true, silent = true }
-  local readonly_pane = (pane_name == "sidebar" or pane_name == "response")
 
   -- Send & cancel everywhere (Normal and Insert)
   vim.keymap.set({ "n", "i" }, km.send or "<C-s>", function()
@@ -124,27 +123,26 @@ local function bind_global_keymaps(buf, pane_name)
     layout.focus("response")
   end, opts)
 
-  -- Direct number jump, zoom, help, close on read-only panes (avoid overriding Vim edit counts/macros)
-  if readonly_pane then
-    vim.keymap.set("n", "1", function()
-      layout.focus("sidebar")
-    end, opts)
-    vim.keymap.set("n", "2", function()
-      layout.focus("url")
-    end, opts)
-    vim.keymap.set("n", "3", function()
-      layout.focus("request")
-    end, opts)
-    vim.keymap.set("n", "4", function()
-      layout.focus("response")
-    end, opts)
-    vim.keymap.set("n", km.zoom or "z", function()
-      layout.toggle_zoom()
-    end, opts)
-    vim.keymap.set("n", km.close or "q", function()
-      M.close()
-    end, opts)
-  end
+  -- Direct 1-4 pane jump, zoom, and close in Normal mode across all 4 panes
+  -- (Insert mode is untouched so typing digits, 'q', or 'z' works normally)
+  vim.keymap.set("n", "1", function()
+    layout.focus("sidebar")
+  end, vim.tbl_extend("force", opts, { desc = "ApiBox: Focus Sidebar" }))
+  vim.keymap.set("n", "2", function()
+    layout.focus("url")
+  end, vim.tbl_extend("force", opts, { desc = "ApiBox: Focus URL Bar" }))
+  vim.keymap.set("n", "3", function()
+    layout.focus("request")
+  end, vim.tbl_extend("force", opts, { desc = "ApiBox: Focus Request Editor" }))
+  vim.keymap.set("n", "4", function()
+    layout.focus("response")
+  end, vim.tbl_extend("force", opts, { desc = "ApiBox: Focus Response Viewer" }))
+  vim.keymap.set("n", km.zoom or "z", function()
+    layout.toggle_zoom()
+  end, vim.tbl_extend("force", opts, { desc = "ApiBox: Toggle Zoom" }))
+  vim.keymap.set("n", km.close or "q", function()
+    M.close()
+  end, vim.tbl_extend("force", opts, { desc = "ApiBox: Close" }))
 
   vim.keymap.set("n", "<C-q>", function()
     M.close()
@@ -253,16 +251,35 @@ function M.open()
   wire_events()
   layout.open()
 
+  local attach_map = {
+    sidebar = sidebar.attach,
+    url = request_bar.attach,
+    request = request_editor.attach,
+    response = response_view.attach,
+  }
+
+  local km_group = vim.api.nvim_create_augroup("ApiBoxKeymaps", { clear = true })
   for name, pane in pairs(layout.panes) do
     if pane.buf and vim.api.nvim_buf_is_valid(pane.buf) then
-      bind_global_keymaps(pane.buf, name)
+      bind_global_keymaps(pane.buf)
+      if attach_map[name] then
+        attach_map[name](pane.buf)
+      end
+      -- Re-enforce buffer keymaps after any FileType/ftplugin triggers (e.g. json/html/http)
+      vim.api.nvim_create_autocmd("FileType", {
+        group = km_group,
+        buffer = pane.buf,
+        callback = function(ev)
+          if vim.api.nvim_buf_is_valid(ev.buf) then
+            bind_global_keymaps(ev.buf)
+            if attach_map[name] then
+              attach_map[name](ev.buf)
+            end
+          end
+        end,
+      })
     end
   end
-
-  sidebar.attach(layout.panes.sidebar.buf)
-  request_bar.attach(layout.panes.url.buf)
-  request_editor.attach(layout.panes.request.buf)
-  response_view.attach(layout.panes.response.buf)
 
   sidebar.render()
   request_bar.render()

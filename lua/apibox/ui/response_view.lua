@@ -281,6 +281,9 @@ function M.attach(buf)
   vim.keymap.set("n", "y", M.copy_body, opts)
   vim.keymap.set("n", "w", M.save_body, opts)
   vim.keymap.set("n", "J", M.jq_filter, opts)
+  vim.keymap.set("n", "<Space>", function()
+    pcall(vim.cmd, "normal! za")
+  end, opts)
 end
 
 return M
