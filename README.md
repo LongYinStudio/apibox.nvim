@@ -27,7 +27,7 @@ A zero-dependency, pure-Lua native Neovim TUI API client inspired by Postman and
 
 ```lua
 {
-  dir = "/home/longyinstudio/Code/lua/apibox.nvim",
+  "LongYinStudio/apibox.nvim",
   cmd = { "ApiBox", "ApiBoxToggle", "ApiBoxFromHttp" },
   keys = {
     { "<leader>aa", "<cmd>ApiBoxToggle<cr>", desc = "Toggle ApiBox" },
@@ -71,3 +71,8 @@ Press `?` inside ApiBox at any time to open the full keymap cheatsheet:
 ```bash
 nvim --headless -u NONE --cmd "set rtp+=." -l tests/run_tests.lua
 ```
+
+## License
+
+[MIT](LICENSE)
+
